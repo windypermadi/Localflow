@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SIMETRIS Transfer File &amp; Teks</title>
+  <style>
+    :root {
+      --primary: #1b7a3d;
+      --primary-dark: #145c2d;
+      --primary-soft: #e8f5ee;
+      --blue: #1d4ed8;
+      --blue-dark: #1e3a8a;
+      --blue-soft: #eff6ff;
+      --bg-top: #eef7f1;
+      --bg-bottom: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-bottom) 55%);
+      color: var(--text);
+      padding: 16px 14px 32px;
+    }
+    body.mode-send {
+      --bg-top: #eff6ff;
+    }
+    .shell {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 22px;
+      border: 1px solid rgba(27, 122, 61, 0.12);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+      padding: 22px 18px 20px;
+    }
+    body.mode-send .card {
+      border-color: rgba(29, 78, 216, 0.14);
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .hero-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #1b7a3d, #2ea054);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(27, 122, 61, 0.28);
+    }
+    body.mode-send .hero-icon {
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.28);
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.4;
+    }
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      margin: 12px auto 0;
+    }
+    body.mode-send .conn-pill:not(.err) {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+    }
+    .conn-pill.err {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+    }
+    body.mode-send .conn-pill:not(.err) .dot {
+      background: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.22);
+    }
+    .conn-pill.err .dot {
+      background: var(--danger);
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.18);
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .step {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      margin: 0 auto 4px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step.active {
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+    .step.active .step-num {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .picker-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .pick-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 16px 10px;
+      border-radius: 16px;
+      border: 1.5px dashed #86efac;
+      background: #f3fbf6;
+      color: var(--primary-dark);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .pick-card:active {
+      transform: scale(0.97);
+      background: #e3f6ea;
+    }
+    .pick-card:focus-within { outline: 2px solid var(--primary-dark); outline-offset: 3px; }
+    .pick-card input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+    .pick-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pick-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    .queue-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+    .clear-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .file-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .ext-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+    body.mode-send .ext-badge {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+    }
+    .file-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .file-name {
+      font-size: 13px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .file-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .file-sub.done { color: var(--primary); font-weight: 600; }
+    .file-sub.err { color: var(--danger); font-weight: 600; }
+    .remove-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .progress-box {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #1b7a3d, #22c55e);
+      border-radius: 999px;
+      transition: width 0.15s ease;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #1b7a3d, #24944c);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(27, 122, 61, 0.25);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary:disabled {
+      background: #cbd5e1;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .success-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      border: 1px solid #bbf7d0;
+      color: var(--primary-dark);
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .success-banner strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 14px;
+      margin: 14px 0;
+    }
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .notif-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      box-shadow: 0 0 0 2px #ffffff, 0 2px 6px rgba(220, 38, 38, 0.35);
+      animation: notifPulse 1.6s infinite;
+    }
+    .notif-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #dc2626;
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px rgba(220, 38, 38, 0.25);
+      flex-shrink: 0;
+      animation: notifPulse 1.6s infinite;
+    }
+    @keyframes notifPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    body.mode-send .mode-tab.active {
+      color: var(--blue-dark);
+    }
+    .text-area-input {
+      width: 100%;
+      min-height: 150px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .text-area-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+    .text-area-input:focus-visible { outline: 2px solid var(--primary-dark); outline-offset: 2px; }
+    .text-area-label { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+    .text-tools {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-soft {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-soft:active { background: #e2e8f0; }
+
+    /* Incoming section (Terima File & Terima Teks dari Komputer) */
+    .incoming-section { margin: 0 0 14px; padding: 15px; border: 1px solid #dbeafe; border-radius: 16px; background: #f8fafc; }
+    .incoming-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .incoming-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--blue-soft); color: var(--blue-dark); font-size: 18px; font-weight: 700; flex-shrink: 0; }
+    .incoming-heading h2 { margin: 0; font-size: 14px; }
+    .incoming-heading p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+    .incoming-list { display: flex; flex-direction: column; gap: 8px; }
+    .incoming-empty { padding: 14px 12px; border: 1px dashed #cbd5e1; border-radius: 11px; color: var(--muted); text-align: center; font-size: 12px; background: #fff; }
+    .incoming-file { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    .incoming-download { min-width: 44px; min-height: 44px; flex-shrink: 0; padding: 8px 11px; border: 0; border-radius: 9px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .incoming-download:disabled { opacity: .6; }
+    .incoming-download:focus-visible { outline: 2px solid var(--blue-dark); outline-offset: 2px; }
+    .incoming-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+    .incoming-preview { min-width: 44px; min-height: 44px; padding: 7px 10px; border: 1px solid #bfdbfe; border-radius: 9px; background: #fff; color: var(--blue-dark); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .incoming-text-card {
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+    }
+    .incoming-text-body {
+      margin: 0 0 8px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .incoming-copy-btn {
+      width: 100%;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preview-dialog { width: min(92vw, 500px); max-height: 85vh; padding: 0; border: 0; border-radius: 16px; box-shadow: 0 20px 50px rgba(15, 23, 42, .25); }
+    .preview-dialog::backdrop { background: rgba(15, 23, 42, .55); }
+    .preview-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .preview-title { min-width: 0; overflow-wrap: anywhere; font-size: 14px; font-weight: 700; }
+    .preview-close { border: 0; background: transparent; font-size: 24px; color: var(--muted); cursor: pointer; }
+    .preview-content { padding: 16px; max-height: 70vh; overflow: auto; font-size: 13px; }
+    .preview-content img { display: block; max-width: 100%; height: auto; margin: auto; }
+    .preview-content iframe { width: 100%; height: 60vh; border: 0; }
+    .preview-content pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+    @media (prefers-reduced-motion: reduce) {
+      .pick-card, .btn-primary, .mode-tab, .progress-fill { transition: none; }
+      .pick-card:active, .btn-primary:active:not(:disabled) { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="card">
+      <div class="hero">
+        <div id="heroIcon" class="hero-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <h1 id="heroTitle">Kirim ke Komputer</h1>
+        <p id="heroSubtitle" class="subtitle">Pilih file atau ketik teks dari HP untuk dikirim ke komputer.</p>
+        <div id="connPill" class="conn-pill" role="status" aria-live="polite" aria-atomic="true">
+          <span class="dot"></span>
+          <span id="connText">Menghubungkan ke komputer...</span>
+        </div>
+      </div>
+
+      <!-- Navigasi Dua Arah di HP setelah terhubung -->
+      <div id="mobileDirectionSwitcher" class="mode-tabs" role="group" aria-label="Pilih arah transfer" style="display:none;margin-bottom:14px;">
+        <button id="dirSendBtn" class="mode-tab active" type="button" aria-pressed="true">↑ Kirim ke Komputer</button>
+        <button id="dirReceiveBtn" class="mode-tab" type="button" aria-pressed="false">
+          <span>↓ Terima dari Komputer</span>
+          <span id="dirRecvBadge" class="notif-badge" style="display:none;" aria-label="Notifikasi item baru dari komputer">0</span>
+        </button>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- AREA 1: HP MENGIRIM KE KOMPUTER                                -->
+      <!-- ============================================================== -->
+      <div id="uploadArea" style="display:none;">
+        <div class="mode-tabs" role="group" aria-label="Pilih jenis kiriman">
+          <button id="tabFileBtn" class="mode-tab active" type="button" aria-pressed="true" aria-controls="filePanel">Kirim File</button>
+          <button id="tabTextBtn" class="mode-tab" type="button" aria-pressed="false" aria-controls="textPanel">Kirim Teks</button>
+        </div>
+
+        <div id="filePanel" aria-hidden="false">
+          <div class="steps">
+            <div id="step1" class="step active"><div class="step-num">1</div>Pilih File</div>
+            <div id="step2" class="step"><div class="step-num">2</div>Cek Daftar</div>
+            <div id="step3" class="step"><div class="step-num">3</div>Terkirim</div>
+          </div>
+
+          <div class="picker-grid">
+            <label class="pick-card" for="fileInput">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="12" y1="18" x2="12" y2="12"/>
+                <line x1="9" y1="15" x2="15" y2="15"/>
+              </svg>
+              <span class="pick-title">File / Galeri</span>
+              <span class="pick-sub">PDF, Foto, Dokumen</span>
+              <input id="fileInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx,.txt">
+            </label>
+
+            <label class="pick-card" for="cameraInput">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              <span class="pick-title">Ambil Foto</span>
+              <span class="pick-sub">Langsung Kamera</span>
+              <input id="cameraInput" type="file" accept="image/*" capture="environment">
+            </label>
+          </div>
+
+          <div id="maxSizeHint" class="hint">Maksimal 50 MB per file</div>
+
+          <div id="queueHeader" class="queue-header" style="display:none;">
+            <span id="queueCount">0 file siap dikirim</span>
+            <button id="clearQueueBtn" class="clear-btn" type="button">Hapus Semua</button>
+          </div>
+          <div id="fileList" class="file-list"></div>
+
+          <div id="progressBox" class="progress-box">
+            <div class="progress-top">
+              <span id="progressLabel">Mengirim...</span>
+              <span id="progressPct">0%</span>
+            </div>
+            <div id="progressTrack" class="progress-track" role="progressbar" aria-label="Progres pengiriman file" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%">
+              <div id="progressBar" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <button id="sendBtn" class="btn-primary" type="button" disabled>Kirim File ke Komputer</button>
+
+          <div id="successBanner" class="success-banner" role="status" aria-live="polite">
+            <strong>File Berhasil Dikirim!</strong>
+            Silakan cek daftar file di komputer Anda untuk Preview atau Download.
+          </div>
+        </div>
+
+        <div id="textPanel" style="display:none;" aria-hidden="true">
+          <label class="text-area-label" for="textInput">Teks yang akan dikirim</label>
+          <textarea id="textInput" class="text-area-input" placeholder="Tempel atau ketik teks dari HP Anda di sini..."></textarea>
+          <div class="text-tools">
+            <button id="pasteClipboardBtn" class="btn-soft" type="button">Tempel dari Clipboard</button>
+            <button id="clearTextBtn" class="btn-soft" type="button" style="flex:0 0 auto;color:var(--danger);">Hapus</button>
+          </div>
+          <button id="sendTextBtn" class="btn-primary" type="button" disabled>Kirim Teks ke Komputer</button>
+          <div id="textSuccessBanner" class="success-banner" role="status" aria-live="polite">
+            <strong>Teks Berhasil Dikirim!</strong>
+            Teks langsung muncul di komputer Anda dan siap di-copy.
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- AREA 2: HP MENERIMA DARI KOMPUTER (Desktop Mode = send)        -->
+      <!-- ============================================================== -->
+      <div id="receiveFromDesktopArea" style="display:none;">
+        <div class="mode-tabs" role="group" aria-label="Pilih jenis data diterima">
+          <button id="tabIncomingFileBtn" class="mode-tab active" type="button" aria-pressed="true" aria-controls="incomingFilePanel">
+            <span>Terima File</span>
+            <span id="incomingFileNotifDot" class="notif-dot" style="display:none;" aria-label="File baru belum dilihat"></span>
+          </button>
+          <button id="tabIncomingTextBtn" class="mode-tab" type="button" aria-pressed="false" aria-controls="incomingTextPanel">
+            <span>Terima Teks</span>
+            <span id="incomingTextNotifDot" class="notif-dot" style="display:none;" aria-label="Teks baru belum dilihat"></span>
+          </button>
+        </div>
+
+        <div id="incomingFilePanel">
+          <section class="incoming-section" aria-label="File dari komputer">
+            <div class="incoming-heading">
+              <span class="incoming-icon" aria-hidden="true">↓</span>
+              <div><h2>File dari Komputer</h2><p>File yang dikirim dari komputer muncul di sini</p></div>
+            </div>
+            <div id="incomingFiles" class="incoming-list" aria-live="polite"><div class="incoming-empty">Menunggu file dikirim dari komputer...</div></div>
+          </section>
+        </div>
+
+        <div id="incomingTextPanel" style="display:none;">
+          <section class="incoming-section" aria-label="Teks dari komputer">
+            <div class="incoming-heading">
+              <span class="incoming-icon" aria-hidden="true">¶</span>
+              <div><h2>Teks dari Komputer</h2><p>Teks yang dikirim dari komputer siap disalin di sini</p></div>
+            </div>
+            <div id="incomingTexts" class="incoming-list" aria-live="polite"><div class="incoming-empty">Menunggu teks dikirim dari komputer...</div></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="incomingPreview" class="preview-dialog" aria-labelledby="incomingPreviewTitle">
+    <div class="preview-header"><span id="incomingPreviewTitle" class="preview-title"></span><button id="incomingPreviewClose" class="preview-close" type="button" aria-label="Tutup pratinjau">&times;</button></div>
+    <div id="incomingPreviewContent" class="preview-content" aria-live="polite"></div>
+  </dialog>
+  <script src="config.js"></script>
+  <script>
+    window.TRANSFER_API_BASE = window.TRANSFER_API_BASE || '';
+
+    (function () {
+      var urlParams = new URLSearchParams(location.search);
+      var apiBase = (window.TRANSFER_API_BASE || urlParams.get('api') || '').replace(/\/+$/, '');
+      var mobileSessionToken = '';
+      var incomingRefreshTimer = null;
+      var queuedFiles = [];
+      var isUploading = false;
+
+      var token = '';
+      var urlMode = '';
+      if (location.hash) {
+        var hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+        token = hashParams.get('t') || location.hash.replace(/^#t=/, '').replace(/^#code=/, '').replace(/^#/, '');
+        urlMode = hashParams.get('m') || '';
+      }
+      if (!token) {
+        token = urlParams.get('t') || '';
+      }
+      if (!urlMode) {
+        urlMode = urlParams.get('m') || '';
+      }
+
+      var heroIcon = document.getElementById('heroIcon');
+      var heroTitle = document.getElementById('heroTitle');
+      var heroSubtitle = document.getElementById('heroSubtitle');
+      var connPill = document.getElementById('connPill');
+      var connText = document.getElementById('connText');
+      var mobileDirectionSwitcher = document.getElementById('mobileDirectionSwitcher');
+      var dirSendBtn = document.getElementById('dirSendBtn');
+      var dirReceiveBtn = document.getElementById('dirReceiveBtn');
+      var dirRecvBadge = document.getElementById('dirRecvBadge');
+      var uploadArea = document.getElementById('uploadArea');
+      var receiveFromDesktopArea = document.getElementById('receiveFromDesktopArea');
+
+      var fileInput = document.getElementById('fileInput');
+      var cameraInput = document.getElementById('cameraInput');
+      var queueHeader = document.getElementById('queueHeader');
+      var queueCount = document.getElementById('queueCount');
+      var clearQueueBtn = document.getElementById('clearQueueBtn');
+      var fileList = document.getElementById('fileList');
+      var maxSizeHint = document.getElementById('maxSizeHint');
+      var progressBox = document.getElementById('progressBox');
+      var progressLabel = document.getElementById('progressLabel');
+      var progressPct = document.getElementById('progressPct');
+      var progressBar = document.getElementById('progressBar');
+      var progressTrack = document.getElementById('progressTrack');
+      var sendBtn = document.getElementById('sendBtn');
+      var successBanner = document.getElementById('successBanner');
+      var step1 = document.getElementById('step1');
+      var step2 = document.getElementById('step2');
+      var step3 = document.getElementById('step3');
+      var tabFileBtn = document.getElementById('tabFileBtn');
+      var tabTextBtn = document.getElementById('tabTextBtn');
+      var filePanel = document.getElementById('filePanel');
+      var textPanel = document.getElementById('textPanel');
+      var textInput = document.getElementById('textInput');
+      var pasteClipboardBtn = document.getElementById('pasteClipboardBtn');
+      var clearTextBtn = document.getElementById('clearTextBtn');
+      var sendTextBtn = document.getElementById('sendTextBtn');
+      var textSuccessBanner = document.getElementById('textSuccessBanner');
+
+      var tabIncomingFileBtn = document.getElementById('tabIncomingFileBtn');
+      var tabIncomingTextBtn = document.getElementById('tabIncomingTextBtn');
+      var incomingFileNotifDot = document.getElementById('incomingFileNotifDot');
+      var incomingTextNotifDot = document.getElementById('incomingTextNotifDot');
+      var incomingFilePanel = document.getElementById('incomingFilePanel');
+      var incomingTextPanel = document.getElementById('incomingTextPanel');
+
+      var activeMobileDir = 'send'; // 'send' | 'receive'
+      var activeIncomingTab = 'file'; // 'file' | 'text'
+      var knownIncomingFileIds = {};
+      var knownIncomingTextIds = {};
+      var unreadIncomingFileCnt = 0;
+      var unreadIncomingTextCnt = 0;
+
+      function updateMobileNotifUI() {
+        var totalUnread = unreadIncomingFileCnt + unreadIncomingTextCnt;
+        if (totalUnread > 0) {
+          dirRecvBadge.textContent = totalUnread > 99 ? '99+' : String(totalUnread);
+          dirRecvBadge.style.display = 'inline-flex';
+        } else {
+          dirRecvBadge.style.display = 'none';
+        }
+        incomingFileNotifDot.style.display = unreadIncomingFileCnt > 0 ? 'inline-block' : 'none';
+        incomingTextNotifDot.style.display = unreadIncomingTextCnt > 0 ? 'inline-block' : 'none';
+      }
+
+      function clearVisibleMobileNotifs() {
+        if (activeMobileDir !== 'receive') return;
+        if (activeIncomingTab === 'file') {
+          unreadIncomingFileCnt = 0;
+        } else {
+          unreadIncomingTextCnt = 0;
+        }
+        updateMobileNotifUI();
+      }
+
+      function switchMobileDirection(dir) {
+        activeMobileDir = dir;
+        if (dir === 'receive') {
+          dirReceiveBtn.classList.add('active');
+          dirReceiveBtn.setAttribute('aria-pressed', 'true');
+          dirSendBtn.classList.remove('active');
+          dirSendBtn.setAttribute('aria-pressed', 'false');
+          document.body.classList.add('mode-send');
+          document.title = 'Terima File & Teks dari Komputer';
+          heroTitle.textContent = 'Terima dari Komputer';
+          heroSubtitle.textContent = 'Unduh file atau salin teks yang dikirim dari komputer.';
+          heroIcon.innerHTML =
+            '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>' +
+              '<polyline points="7 10 12 15 17 10"/>' +
+              '<line x1="12" y1="15" x2="12" y2="3"/>' +
+            '</svg>';
+          uploadArea.style.display = 'none';
+          receiveFromDesktopArea.style.display = 'block';
+          clearVisibleMobileNotifs();
+        } else {
+          dirSendBtn.classList.add('active');
+          dirSendBtn.setAttribute('aria-pressed', 'true');
+          dirReceiveBtn.classList.remove('active');
+          dirReceiveBtn.setAttribute('aria-pressed', 'false');
+          document.body.classList.remove('mode-send');
+          document.title = 'Kirim File & Teks ke Komputer';
+          heroTitle.textContent = 'Kirim ke Komputer';
+          heroSubtitle.textContent = 'Pilih file, foto, atau ketik teks dari HP untuk dikirim ke komputer.';
+          heroIcon.innerHTML =
+            '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>' +
+              '<polyline points="17 8 12 3 7 8"/>' +
+              '<line x1="12" y1="3" x2="12" y2="15"/>' +
+            '</svg>';
+          receiveFromDesktopArea.style.display = 'none';
+          uploadArea.style.display = 'block';
+        }
+      }
+
+      dirSendBtn.addEventListener('click', function () { switchMobileDirection('send'); });
+      dirReceiveBtn.addEventListener('click', function () { switchMobileDirection('receive'); });
+
+      function applySessionModeUI(desktopMode) {
+        mobileDirectionSwitcher.style.display = 'flex';
+        switchMobileDirection(desktopMode === 'send' ? 'receive' : 'send');
+      }
+
+      if (urlMode === 'send') {
+        document.body.classList.add('mode-send');
+        heroTitle.textContent = 'Terima dari Komputer';
+        heroSubtitle.textContent = 'Menghubungkan ke sesi pengiriman komputer...';
+      }
+
+      function setConn(text, isErr) {
+        connText.textContent = text;
+        connPill.className = 'conn-pill' + (isErr ? ' err' : '');
+      }
+
+      function setActiveStep(num) {
+        step1.className = 'step' + (num >= 1 ? ' active' : '');
+        step2.className = 'step' + (num >= 2 ? ' active' : '');
+        step3.className = 'step' + (num >= 3 ? ' active' : '');
+      }
+
+      function setProgress(percent, label) {
+        progressBar.style.width = percent + '%';
+        progressTrack.setAttribute('aria-valuenow', String(percent));
+        progressTrack.setAttribute('aria-valuetext', label || percent + '%');
+      }
+
+      function formatSize(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / 1048576).toFixed(2) + ' MB';
+      }
+
+      function getExtLabel(name) {
+        var idx = name.lastIndexOf('.');
+        if (idx < 0) return 'FILE';
+        return name.slice(idx + 1, idx + 5).toUpperCase() || 'FILE';
+      }
+
+      function renderQueue() {
+        fileList.innerHTML = '';
+        if (queuedFiles.length === 0) {
+          queueHeader.style.display = 'none';
+          sendBtn.disabled = true;
+          sendBtn.textContent = 'Kirim File ke Komputer';
+          setActiveStep(1);
+          return;
+        }
+
+        queueHeader.style.display = 'flex';
+        queueCount.textContent = queuedFiles.length + ' file siap dikirim';
+        sendBtn.disabled = isUploading;
+        sendBtn.textContent = 'Kirim ' + queuedFiles.length + ' File ke Komputer';
+        setActiveStep(2);
+
+        queuedFiles.forEach(function (item, idx) {
+          var card = document.createElement('div');
+          card.className = 'file-card';
+
+          var badge = document.createElement('div');
+          badge.className = 'ext-badge';
+          badge.textContent = getExtLabel(item.file.name);
+
+          var meta = document.createElement('div');
+          meta.className = 'file-meta';
+
+          var name = document.createElement('div');
+          name.className = 'file-name';
+          name.textContent = item.file.name;
+
+          var sub = document.createElement('div');
+          sub.className = 'file-sub' + (item.state === 'done' ? ' done' : item.state === 'err' ? ' err' : '');
+          sub.textContent = item.statusText || formatSize(item.file.size);
+
+          meta.appendChild(name);
+          meta.appendChild(sub);
+          card.appendChild(badge);
+          card.appendChild(meta);
+
+          if (!isUploading && item.state !== 'done') {
+            var rm = document.createElement('button');
+            rm.type = 'button';
+            rm.className = 'remove-btn';
+            rm.title = 'Hapus';
+            rm.innerHTML = '&times;';
+            rm.addEventListener('click', function () {
+              queuedFiles.splice(idx, 1);
+              renderQueue();
+            });
+            card.appendChild(rm);
+          }
+
+          fileList.appendChild(card);
+        });
+      }
+
+      function addFiles(files) {
+        if (!files || files.length === 0) return;
+        successBanner.style.display = 'none';
+        Array.from(files).forEach(function (f) {
+          queuedFiles.push({ file: f, state: 'pending', statusText: formatSize(f.size) });
+        });
+        renderQueue();
+      }
+
+      if (!token) {
+        setConn('Token QR tidak ditemukan. Scan ulang QR Code.', true);
+        return;
+      }
+
+      fetch(apiBase + '/api/sessions/claim', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: token })
+      })
+        .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, data: d }; }); })
+        .then(function (resp) {
+          if (!resp.ok) {
+            setConn(resp.data.error || 'Sesi QR kedaluwarsa atau sudah dipakai.', true);
+            return;
+          }
+          mobileSessionToken = resp.data.mobile_session_token || '';
+          var sessionMode = resp.data.mode || urlMode || 'receive';
+          var sessionExpiresAt = Date.parse(resp.data.expires_at);
+
+          var previewDialog = document.getElementById('incomingPreview');
+          var previewContent = document.getElementById('incomingPreviewContent');
+          var previewURL = '';
+          var previewRequest = 0;
+          document.getElementById('incomingPreviewClose').addEventListener('click', function () { previewDialog.close(); });
+          previewDialog.addEventListener('close', function () {
+            previewRequest++;
+            previewContent.textContent = '';
+            if (previewURL) URL.revokeObjectURL(previewURL);
+            previewURL = '';
+          });
+
+          var incomingFileSig = null;
+          var incomingTextSig = null;
+
+          function refreshIncoming() {
+            if (document.hidden) return;
+            if (sessionExpiresAt && Date.now() >= sessionExpiresAt) {
+              window.clearInterval(incomingRefreshTimer);
+              incomingRefreshTimer = null;
+              setConn('Sesi transfer berakhir. Scan QR baru untuk melanjutkan.', true);
+              return;
+            }
+            fetch(apiBase + '/api/mobile/files', { headers: { Authorization: 'Bearer ' + mobileSessionToken } })
+              .then(function (res) { if (!res.ok) throw new Error('Gagal memuat file.'); return res.json(); })
+              .then(function (files) {
+                var newFileCount = 0;
+                files.forEach(function (file) {
+                  if (file && file.id && !knownIncomingFileIds[file.id]) {
+                    knownIncomingFileIds[file.id] = true;
+                    newFileCount++;
+                  }
+                });
+                if (newFileCount > 0 && (activeMobileDir !== 'receive' || activeIncomingTab !== 'file')) {
+                  unreadIncomingFileCnt += newFileCount;
+                  updateMobileNotifUI();
+                }
+
+                var list = document.getElementById('incomingFiles');
+                var signature = files.map(function (file) { return file.id; }).join(',');
+                if (signature === incomingFileSig) return;
+                incomingFileSig = signature;
+                list.textContent = '';
+                if (!files.length) {
+                  var empty = document.createElement('div');
+                  empty.className = 'incoming-empty';
+                  empty.textContent = 'Menunggu file dikirim dari komputer...';
+                  list.appendChild(empty);
+                }
+                files.forEach(function (file) {
+                  var row = document.createElement('div');
+                  row.className = 'incoming-file';
+                  var badge = document.createElement('span');
+                  badge.className = 'ext-badge';
+                  badge.textContent = getExtLabel(file.original_name);
+                  var meta = document.createElement('div');
+                  meta.className = 'file-meta';
+                  var name = document.createElement('div');
+                  name.className = 'file-name';
+                  name.textContent = file.original_name;
+                  var size = document.createElement('div');
+                  size.className = 'file-sub';
+                  size.textContent = formatSize(file.size || 0);
+                  meta.appendChild(name);
+                  meta.appendChild(size);
+                  var actions = document.createElement('div');
+                  actions.className = 'incoming-actions';
+                  var ext = file.original_name.toLowerCase().split('.').pop();
+                  if (['jpg', 'jpeg', 'png', 'pdf', 'txt'].indexOf(ext) !== -1) {
+                    var preview = document.createElement('button');
+                    preview.type = 'button';
+                    preview.className = 'incoming-preview';
+                    preview.textContent = 'Pratinjau';
+                    preview.setAttribute('aria-label', 'Pratinjau ' + file.original_name);
+                    preview.addEventListener('click', async function () {
+                      var request = ++previewRequest;
+                      document.getElementById('incomingPreviewTitle').textContent = file.original_name;
+                      previewContent.textContent = 'Memuat pratinjau...';
+                      previewDialog.showModal();
+                      try {
+                        var response = await fetch(apiBase + '/api/mobile/files/' + encodeURIComponent(file.id), { headers: { Authorization: 'Bearer ' + mobileSessionToken } });
+                        if (!response.ok) throw new Error('Gagal memuat pratinjau.');
+                        var blob = await response.blob();
+                        if (request !== previewRequest || !previewDialog.open) return;
+                        previewContent.textContent = '';
+                        if (ext === 'txt') {
+                          var content = await blob.text();
+                          if (request !== previewRequest || !previewDialog.open) return;
+                          var text = document.createElement('pre'); text.textContent = content; previewContent.appendChild(text);
+                        } else {
+                          var type = ext === 'pdf' ? 'application/pdf' : ext === 'png' ? 'image/png' : 'image/jpeg';
+                          previewURL = URL.createObjectURL(new Blob([blob], { type: type }));
+                          var viewer = document.createElement(ext === 'pdf' ? 'iframe' : 'img');
+                          viewer.src = previewURL;
+                          if (ext === 'pdf') viewer.title = file.original_name; else viewer.alt = file.original_name;
+                          previewContent.appendChild(viewer);
+                          if (ext === 'pdf') {
+                            var openPDF = document.createElement('a');
+                            openPDF.href = previewURL;
+                            openPDF.target = '_blank';
+                            openPDF.rel = 'noopener';
+                            openPDF.textContent = 'Buka PDF di tab baru';
+                            previewContent.appendChild(openPDF);
+                          }
+                        }
+                      } catch (err) {
+                        if (request === previewRequest && previewDialog.open) previewContent.textContent = 'Gagal memuat pratinjau. Silakan coba lagi.';
+                      }
+                    });
+                    actions.appendChild(preview);
+                  }
+                  var button = document.createElement('button');
+                  button.className = 'incoming-download';
+                  button.type = 'button';
+                  button.textContent = 'Unduh';
+                  button.setAttribute('aria-label', 'Unduh ' + file.original_name);
+                  button.addEventListener('click', async function () {
+                    button.disabled = true;
+                    button.textContent = 'Mengunduh...';
+                    try {
+                      var response = await fetch(apiBase + '/api/mobile/files/' + encodeURIComponent(file.id), { headers: { Authorization: 'Bearer ' + mobileSessionToken } });
+                      if (!response.ok) throw new Error('Gagal mengunduh file.');
+                      var url = URL.createObjectURL(await response.blob());
+                      var link = document.createElement('a'); link.href = url; link.download = file.original_name;
+                      document.body.appendChild(link); link.click(); link.remove();
+                      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+                    } catch (err) { setConn(err.message || 'Gagal mengunduh file.', true); }
+                    button.disabled = false;
+                    button.textContent = 'Unduh';
+                  });
+                  actions.appendChild(button);
+                  row.appendChild(badge); row.appendChild(meta); row.appendChild(actions); list.appendChild(row);
+                });
+              }).catch(function () { setConn('Gagal memuat file dari komputer.', true); });
+
+            fetch(apiBase + '/api/mobile/texts', { headers: { Authorization: 'Bearer ' + mobileSessionToken } })
+              .then(function (res) { if (!res.ok) throw new Error('Gagal memuat teks.'); return res.json(); })
+              .then(function (texts) {
+                var newTextCount = 0;
+                texts.forEach(function (t) {
+                  if (t && t.id && !knownIncomingTextIds[t.id]) {
+                    knownIncomingTextIds[t.id] = true;
+                    newTextCount++;
+                  }
+                });
+                if (newTextCount > 0 && (activeMobileDir !== 'receive' || activeIncomingTab !== 'text')) {
+                  unreadIncomingTextCnt += newTextCount;
+                  updateMobileNotifUI();
+                }
+
+                var list = document.getElementById('incomingTexts');
+                var signature = texts.map(function (t) { return t.id; }).join(',');
+                if (signature === incomingTextSig) return;
+                incomingTextSig = signature;
+                list.textContent = '';
+                if (!texts.length) {
+                  var empty = document.createElement('div');
+                  empty.className = 'incoming-empty';
+                  empty.textContent = 'Menunggu teks dikirim dari komputer...';
+                  list.appendChild(empty);
+                }
+                texts.slice().reverse().forEach(function (note) {
+                  var card = document.createElement('div');
+                  card.className = 'incoming-text-card';
+                  var pre = document.createElement('pre');
+                  pre.className = 'incoming-text-body';
+                  pre.textContent = note.content || '';
+                  var copyBtn = document.createElement('button');
+                  copyBtn.type = 'button';
+                  copyBtn.className = 'incoming-copy-btn';
+                  copyBtn.textContent = 'Salin Teks';
+                  copyBtn.addEventListener('click', function () {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                      navigator.clipboard.writeText(note.content || '').then(function () {
+                        copyBtn.textContent = 'Tersalin!';
+                        setTimeout(function () { copyBtn.textContent = 'Salin Teks'; }, 1600);
+                      }).catch(function () {});
+                    }
+                  });
+                  card.appendChild(pre);
+                  card.appendChild(copyBtn);
+                  list.appendChild(card);
+                });
+              }).catch(function () {});
+          }
+
+          incomingRefreshTimer = window.setInterval(refreshIncoming, 2500);
+          refreshIncoming();
+          document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) refreshIncoming();
+          });
+
+          if (window.history && history.replaceState) {
+            history.replaceState(null, '', location.pathname);
+          }
+          setConn('Terhubung ke Komputer', false);
+          if (resp.data.max_mb) {
+            var extText = Array.isArray(resp.data.allowed_exts) && resp.data.allowed_exts.length
+              ? ' • Format: ' + resp.data.allowed_exts.join(', ')
+              : '';
+            maxSizeHint.textContent = 'Maksimal ' + resp.data.max_mb + ' MB/file' + extText;
+          }
+          applySessionModeUI(sessionMode);
+        })
+        .catch(function () {
+          setConn('Gagal terhubung ke server.', true);
+        });
+
+      fileInput.addEventListener('change', function () {
+        addFiles(fileInput.files);
+        fileInput.value = '';
+      });
+
+      cameraInput.addEventListener('change', function () {
+        addFiles(cameraInput.files);
+        cameraInput.value = '';
+      });
+
+      clearQueueBtn.addEventListener('click', function () {
+        if (isUploading) return;
+        queuedFiles = [];
+        renderQueue();
+      });
+
+      function uploadSingle(item, index, total) {
+        return new Promise(function (resolve, reject) {
+          var form = new FormData();
+          form.append('file', item.file);
+
+          var xhr = new XMLHttpRequest();
+          xhr.open('POST', apiBase + '/api/sessions/upload', true);
+          xhr.withCredentials = true;
+          if (mobileSessionToken) {
+            xhr.setRequestHeader('Authorization', 'Bearer ' + mobileSessionToken);
+          }
+          xhr.upload.onprogress = function (e) {
+            if (e.lengthComputable) {
+              var pct = Math.round((e.loaded / e.total) * 100);
+              var label = 'Mengirim file ' + (index + 1) + ' dari ' + total + ': ' + item.file.name;
+              progressLabel.textContent = label;
+              progressPct.textContent = pct + '%';
+              setProgress(pct, label + ', ' + pct + '%');
+            }
+          };
+          xhr.onload = function () {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              item.state = 'done';
+              item.statusText = formatSize(item.file.size) + ' • Terkirim';
+              resolve();
+            } else {
+              var msg = 'Upload gagal (HTTP ' + xhr.status + ')';
+              try {
+                var errObj = JSON.parse(xhr.responseText);
+                if (errObj.error) msg = errObj.error;
+              } catch (e) {}
+              item.state = 'err';
+              item.statusText = msg;
+              reject(new Error(msg));
+            }
+          };
+          xhr.onerror = function () {
+            item.state = 'err';
+            item.statusText = 'Koneksi terputus';
+            reject(new Error('Koneksi terputus saat upload'));
+          };
+          xhr.send(form);
+        });
+      }
+
+      sendBtn.addEventListener('click', async function () {
+        if (isUploading || queuedFiles.length === 0) return;
+
+        isUploading = true;
+        sendBtn.disabled = true;
+        clearQueueBtn.style.display = 'none';
+        progressBox.style.display = 'block';
+        setProgress(0, '0%');
+        progressPct.textContent = '0%';
+        successBanner.style.display = 'none';
+        renderQueue();
+
+        var total = queuedFiles.length;
+        var hasError = false;
+
+        for (var i = 0; i < total; i++) {
+          if (queuedFiles[i].state === 'done') continue;
+          try {
+            await uploadSingle(queuedFiles[i], i, total);
+          } catch (err) {
+            hasError = true;
+            setConn(err.message || 'Sebagian file gagal dikirim', true);
+          }
+          renderQueue();
+        }
+
+        isUploading = false;
+        clearQueueBtn.style.display = 'inline';
+
+        if (!hasError) {
+          setActiveStep(3);
+          setConn('Terhubung ke Komputer', false);
+          progressLabel.textContent = 'Selesai';
+          progressPct.textContent = '100%';
+          setProgress(100, 'Selesai, 100%');
+          successBanner.style.display = 'block';
+          queuedFiles = [];
+          setTimeout(function () {
+            if (queuedFiles.length === 0) {
+              progressBox.style.display = 'none';
+              renderQueue();
+              setActiveStep(3);
+            }
+          }, 1200);
+        } else {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Coba Kirim Ulang';
+        }
+      });
+
+      tabFileBtn.addEventListener('click', function () {
+        tabFileBtn.classList.add('active');
+        tabTextBtn.classList.remove('active');
+        tabFileBtn.setAttribute('aria-pressed', 'true');
+        tabTextBtn.setAttribute('aria-pressed', 'false');
+        filePanel.style.display = 'block';
+        filePanel.setAttribute('aria-hidden', 'false');
+        textPanel.style.display = 'none';
+        textPanel.setAttribute('aria-hidden', 'true');
+      });
+
+      tabTextBtn.addEventListener('click', function () {
+        tabTextBtn.classList.add('active');
+        tabFileBtn.classList.remove('active');
+        tabTextBtn.setAttribute('aria-pressed', 'true');
+        tabFileBtn.setAttribute('aria-pressed', 'false');
+        filePanel.style.display = 'none';
+        filePanel.setAttribute('aria-hidden', 'true');
+        textPanel.style.display = 'block';
+        textPanel.setAttribute('aria-hidden', 'false');
+        textInput.focus();
+      });
+
+      tabIncomingFileBtn.addEventListener('click', function () {
+        activeIncomingTab = 'file';
+        tabIncomingFileBtn.classList.add('active');
+        tabIncomingTextBtn.classList.remove('active');
+        tabIncomingFileBtn.setAttribute('aria-pressed', 'true');
+        tabIncomingTextBtn.setAttribute('aria-pressed', 'false');
+        incomingFilePanel.style.display = 'block';
+        incomingTextPanel.style.display = 'none';
+        clearVisibleMobileNotifs();
+      });
+
+      tabIncomingTextBtn.addEventListener('click', function () {
+        activeIncomingTab = 'text';
+        tabIncomingTextBtn.classList.add('active');
+        tabIncomingFileBtn.classList.remove('active');
+        tabIncomingTextBtn.setAttribute('aria-pressed', 'true');
+        tabIncomingFileBtn.setAttribute('aria-pressed', 'false');
+        incomingTextPanel.style.display = 'block';
+        incomingFilePanel.style.display = 'none';
+        clearVisibleMobileNotifs();
+      });
+
+      textInput.addEventListener('input', function () {
+        sendTextBtn.disabled = textInput.value.trim().length === 0;
+        textSuccessBanner.style.display = 'none';
+      });
+
+      pasteClipboardBtn.addEventListener('click', async function () {
+        textSuccessBanner.style.display = 'none';
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          try {
+            var clip = await navigator.clipboard.readText();
+            if (clip) {
+              textInput.value = clip;
+              sendTextBtn.disabled = textInput.value.trim().length === 0;
+              return;
+            }
+          } catch (e) {}
+        }
+        textInput.focus();
+        setConn('Tekan & tahan di kotak teks lalu pilih Tempel/Paste', false);
+        setTimeout(function () { setConn('Terhubung ke Komputer', false); }, 2500);
+      });
+
+      clearTextBtn.addEventListener('click', function () {
+        textInput.value = '';
+        sendTextBtn.disabled = true;
+        textSuccessBanner.style.display = 'none';
+      });
+
+      sendTextBtn.addEventListener('click', function () {
+        var content = textInput.value.trim();
+        if (!content) return;
+
+        sendTextBtn.disabled = true;
+        sendTextBtn.textContent = 'Mengirim...';
+        textSuccessBanner.style.display = 'none';
+
+        var headers = { 'Content-Type': 'application/json' };
+        if (mobileSessionToken) {
+          headers['Authorization'] = 'Bearer ' + mobileSessionToken;
+        }
+
+        fetch(apiBase + '/api/sessions/text', {
+          method: 'POST',
+          credentials: 'include',
+          headers: headers,
+          body: JSON.stringify({ text: content })
+        })
+          .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, data: d }; }); })
+          .then(function (resp) {
+            if (!resp.ok) {
+              setConn(resp.data.error || 'Gagal mengirim teks.', true);
+              sendTextBtn.disabled = false;
+              sendTextBtn.textContent = 'Kirim Teks ke Komputer';
+              return;
+            }
+            setConn('Terhubung ke Komputer', false);
+            textInput.value = '';
+            sendTextBtn.disabled = true;
+            sendTextBtn.textContent = 'Kirim Teks ke Komputer';
+            textSuccessBanner.style.display = 'block';
+          })
+          .catch(function () {
+            setConn('Koneksi terputus saat mengirim teks.', true);
+            sendTextBtn.disabled = false;
+            sendTextBtn.textContent = 'Kirim Teks ke Komputer';
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

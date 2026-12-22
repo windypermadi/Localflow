@@ -1,0 +1,8 @@
+bin/
+storage/
+deploy/
+docs/
+.env
+.git/
+*.exe
+
